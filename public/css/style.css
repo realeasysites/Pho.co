@@ -53,6 +53,11 @@ h3 { font-size: 1.25rem; }
 .logo-xl { width: clamp(220px, 30vw, 360px); height: clamp(220px, 30vw, 360px); }
 .logo-xl.no-logo::after { font-size: clamp(3rem, 6vw, 4.6rem); }
 
+/* Closed-today banner */
+.closed-banner { background: var(--red); color: #fff; text-align: center; padding: 12px 5%; font-size: 1rem; line-height: 1.4; }
+.closed-banner strong { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; font-size: 1.15rem; margin-right: 6px; }
+.closed-banner[hidden] { display: none; }
+
 /* Top bar */
 .topbar { background: var(--black); color: #f1e9e6; font-size: .88rem; }
 .topbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 0; }
@@ -210,8 +215,8 @@ h3 { font-size: 1.25rem; }
 
 /* Responsive */
 @media (max-width: 960px) {
-  .nav { position: fixed; inset: 0 0 auto 0; top: 0; flex-direction: column; background: var(--paper); padding: 90px 8% 30px; gap: 18px; font-size: 1.3rem; transform: translateY(-110%); transition: transform .25s; box-shadow: var(--shadow); z-index: -1; }
-  .nav.open { transform: none; }
+  .nav { position: fixed; inset: 0 0 auto 0; top: 0; flex-direction: column; background: var(--paper); padding: 90px 8% 30px; gap: 18px; font-size: 1.3rem; transform: translateY(-110%); transition: transform .25s, visibility .25s; box-shadow: var(--shadow); z-index: -1; visibility: hidden; }
+  .nav.open { transform: none; visibility: visible; }
   .nav-toggle { display: block; }
   .hide-sm { display: none; }
   .hero-inner { grid-template-columns: 1fr; text-align: center; justify-items: center; }

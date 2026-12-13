@@ -41,6 +41,19 @@
     if (row) row.classList.add('today');
   } catch (e) { /* older browsers: keep static hours */ }
 
+  // Closed-today switch from the dashboard overrides the regular schedule
+  fetch('/api/status', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (s) {
+      if (!s || !s.closed) return;
+      var banner = document.getElementById('closedBanner');
+      document.getElementById('closedMsg').textContent = s.message;
+      banner.hidden = false;
+      var st = document.getElementById('openStatus');
+      if (st) { st.textContent = 'Closed today'; st.classList.remove('is-open'); st.classList.add('is-closed'); }
+    })
+    .catch(function () {});
+
   // Inquiry form
   var form = document.getElementById('inquiryForm');
   var msg = document.getElementById('formMsg');

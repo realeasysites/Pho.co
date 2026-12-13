@@ -2,6 +2,7 @@ const path = require('path');
 const express = require('express');
 const db = require('../db');
 const auth = require('../lib/auth');
+const closure = require('../lib/closure');
 
 const router = express.Router();
 const views = path.join(__dirname, '..', 'views');
@@ -44,6 +45,15 @@ router.patch('/admin/api/inquiries/:id', auth.requireAuthApi, (req, res) => {
 router.delete('/admin/api/inquiries/:id', auth.requireAuthApi, (req, res) => {
   db.prepare('DELETE FROM inquiries WHERE id = ?').run(Number(req.params.id));
   res.json({ ok: true });
+});
+
+router.get('/admin/api/closure', auth.requireAuthApi, (req, res) => {
+  res.json({ ...closure.current(), defaultMessage: closure.DEFAULT_MESSAGE });
+});
+
+router.put('/admin/api/closure', auth.requireAuthApi, (req, res) => {
+  const b = req.body || {};
+  res.json(closure.set({ on: b.on, until: b.until, message: b.message }));
 });
 
 module.exports = router;

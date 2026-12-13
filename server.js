@@ -6,6 +6,7 @@ require('./db'); // initialise database + tables
 
 const adminRoutes = require('./routes/admin');
 const inquiryRoutes = require('./routes/inquiry');
+const statusRoutes = require('./routes/status');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -18,6 +19,7 @@ app.use(cookieParser());
 // Admin first so /admin always asks for the password before anything else.
 app.use(adminRoutes);
 app.use('/api', inquiryRoutes);
+app.use('/api', statusRoutes);
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 

@@ -31,6 +31,22 @@
     .tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; text-transform: uppercase; background: #eee; }
     .tag.new { background: #e2231a; color: #fff; }
     .empty { text-align: center; color: #888; padding: 40px; }
+    .closure { background: #fff; border-radius: 14px; padding: 18px 20px; margin-bottom: 20px; border: 2px solid transparent; }
+    .closure.on { border-color: #e2231a; background: #fff3f2; }
+    .closure .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .closure h2 { margin: 0; font-size: 1.15rem; }
+    .closure p.state { margin: 4px 0 0; color: #6d6461; font-size: .95rem; }
+    .closure.on p.state { color: #b5160f; font-weight: 700; }
+    .switch { position: relative; width: 64px; height: 36px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #cfc6c2; border-radius: 999px; cursor: pointer; transition: background .2s; }
+    .slider::before { content: ''; position: absolute; width: 28px; height: 28px; left: 4px; top: 4px; background: #fff; border-radius: 50%; transition: transform .2s; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+    .switch input:checked + .slider { background: #e2231a; }
+    .switch input:checked + .slider::before { transform: translateX(28px); }
+    .closure .opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+    .closure label { font-weight: 600; font-size: .9rem; display: grid; gap: 5px; }
+    .closure input[type=text], .closure select { width: 100%; min-width: 0; padding: 10px; border: 1.5px solid #ddd; border-radius: 10px; font-size: 1rem; font-family: inherit; }
+    .closure .save { justify-self: start; background: #141111; color: #fff; border: 0; padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -39,6 +55,27 @@
     <button id="logout">Sign out</button>
   </header>
   <main>
+    <section class="closure" id="closure">
+      <div class="row">
+        <div>
+          <h2>Closed today?</h2>
+          <p class="state" id="closureState">Open on the regular schedule.</p>
+        </div>
+        <label class="switch" aria-label="Closed today switch"><input type="checkbox" id="closureToggle"><span class="slider"></span></label>
+      </div>
+      <div class="opts">
+        <label>Message on the website
+          <input type="text" id="closureMsg" maxlength="160">
+        </label>
+        <label>How long?
+          <select id="closureUntil">
+            <option value="today">Just today (turns back on automatically tomorrow)</option>
+            <option value="off">Until I turn it back off</option>
+          </select>
+        </label>
+        <button class="save" id="closureSave" type="button">Update message</button>
+      </div>
+    </section>
     <div class="stats" id="stats"></div>
     <div class="filters" id="filters"></div>
     <div id="list"></div>
@@ -104,6 +141,27 @@
       await api('/admin/api/inquiries/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: e.target.value }) });
       load();
     });
+    // Closed-today switch
+    const cToggle = document.getElementById('closureToggle');
+    const cMsg = document.getElementById('closureMsg');
+    const cUntil = document.getElementById('closureUntil');
+    function showClosure(c) {
+      cToggle.checked = c.closed;
+      cUntil.value = c.until;
+      if (c.savedMessage) cMsg.value = c.savedMessage;
+      document.getElementById('closure').classList.toggle('on', c.closed);
+      document.getElementById('closureState').textContent = c.closed
+        ? (c.until === 'off' ? 'CLOSED. The website shows the closed banner until you switch it off.' : 'CLOSED TODAY. The website shows the closed banner. It goes away automatically tomorrow.')
+        : 'Open on the regular schedule.';
+    }
+    async function saveClosure(on) {
+      const c = await api('/admin/api/closure', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on, until: cUntil.value, message: cMsg.value }) });
+      showClosure(c);
+    }
+    cToggle.addEventListener('change', () => saveClosure(cToggle.checked));
+    document.getElementById('closureSave').addEventListener('click', () => saveClosure(cToggle.checked));
+    api('/admin/api/closure').then((c) => { cMsg.placeholder = c.defaultMessage; showClosure(c); });
+
     document.getElementById('logout').addEventListener('click', async () => {
       await fetch('/admin/logout', { method: 'POST' });
       location.href = '/admin/login';
